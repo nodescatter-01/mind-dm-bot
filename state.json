@@ -1,0 +1,19 @@
+{
+  "processed_comments": {
+    "17885268411538804": {
+      "flow": "18087092180047556",
+      "stage": "PR_FAILED",
+      "ts": 1777968513,
+      "err": "POST 17841402166101535/messages -> 400 {\"error\":{\"message\":\"(#3) Application does not have the capability to make this API call.\",\"type\":\"OAuthException\",\"code\":3,\"fbtrace_id\":\"APPeaAWQOEwLAqB5jOYgHql"
+    },
+    "18098814616853821": {
+      "flow": "18058239194512090",
+      "stage": "PR_FAILED",
+      "ts": 1777968527,
+      "err": "POST 17841402166101535/messages -> 400 {\"error\":{\"message\":\"(#3) Application does not have the capability to make this API call.\",\"type\":\"OAuthException\",\"code\":3,\"fbtrace_id\":\"AwFJ28rLAjtnuIWV7lTIX4o"
+    }
+  },
+  "users": {},
+  "processed_messages": {},
+  "dm_log": []
+}

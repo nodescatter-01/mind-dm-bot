@@ -1,0 +1,74 @@
+# 12 variations per type. Bot picks one at random per send.
+# Placeholders: {username}, {keyword}, {link}
+# Anti-fingerprint: notice how the trigger CTA varies across dm_first
+# (reply 'YES', send 'Y', drop 'in', ping me, anything works) — keep it that way.
+
+comment_replies:
+  - "Sent to your DMs, {username}!"
+  - "Just slid into your DMs."
+  - "Check your DMs — incoming."
+  - "DM sent. Make sure notifications are on."
+  - "Locked in. Heading to your inbox now."
+  - "On its way to your inbox, {username}."
+  - "Look out for the DM — sending now."
+  - "Inbox check, {username}."
+  - "Coming through DM in a sec."
+  - "Sliding it over to your DMs."
+  - "Dropped you a message. Peek your inbox."
+  - "Just messaged you — check DMs."
+
+dm_first:
+  - "Hey {username}! Saw your comment.\n\nMake sure you're following @aashirathar — reply 'YES' once you've followed and I'll send the link."
+  - "What's up {username}!\n\nQuick check: follow @aashirathar first, then reply 'YES' and the link is yours."
+  - "Hey!\n\nFollow @aashirathar so you don't miss the next drop. Send a 'Y' once done and I'll DM the link."
+  - "Yo {username}! Before I send the link — make sure you're following @aashirathar.\n\nDrop 'in' here and I'll send it through."
+  - "Hey {username}! Almost there.\n\nFollow @aashirathar first, then ping me back and the link is on its way."
+  - "Hey {username}, on it.\n\nGive @aashirathar a follow and shoot back any reply — I'll send the link the moment that hits."
+  - "What's good {username}!\n\nOne tiny step: tap follow on @aashirathar, send back a 'go' and the link drops."
+  - "Hey {username}! Heads up.\n\nFollow @aashirathar then ping me here — link comes through right after."
+  - "Hi {username}, glad you commented.\n\nI'll send the link once you follow @aashirathar — reply with anything once you do."
+  - "Hey {username}!\n\nBefore I share — make sure @aashirathar shows as followed for you. Send anything back here once it's set."
+  - "Yo!\n\nQuick favour: follow @aashirathar, then drop me a line back. Link goes out as soon as that's confirmed."
+  - "Hey {username}! Got you on the list.\n\nFollow @aashirathar and reply with a 'ready' — I'll fire the link straight after."
+
+dm_link_delivery:
+  - "Locked in. Here's what you came for:\n\n{link}\n\nSave it and use it. Tag me when you do."
+  - "Here it is:\n\n{link}\n\nIf this hits, share it with one person who needs it."
+  - "There you go {username}:\n\n{link}\n\nDon't just save it — apply it tonight."
+  - "Delivered.\n\n{link}\n\nLet me know which part hits hardest."
+  - "Got it for you:\n\n{link}\n\nReply with what you build from this."
+  - "Here you go {username}:\n\n{link}\n\nUse it well."
+  - "Link's yours:\n\n{link}\n\nTwo days from now, tell me what changed."
+  - "Sent:\n\n{link}\n\nDon't bookmark it — open it now."
+  - "Hot off the press:\n\n{link}\n\nDM me back if anything's unclear."
+  - "{link}\n\nThat's the one, {username}. Let me know how it goes."
+  - "Yours:\n\n{link}\n\nIf this changes anything for you, I want to hear about it."
+  - "Right here:\n\n{link}\n\nApply one thing from this within 24 hours."
+
+dm_follow_required:
+  - "Just checked — I don't see you following @aashirathar yet.\n\nHit follow and reply back. I'll send the link the moment it's done."
+  - "Hmm, follow not registering on my end. Make sure you're following @aashirathar (not just liking), then send anything back."
+  - "Almost. I can't see your follow yet. Follow @aashirathar then ping me. Link is queued and ready."
+  - "Quick fix: tap follow on @aashirathar's profile, then reply. Link drops the moment it's confirmed."
+  - "Last step — follow @aashirathar first. Reply once done. I'm holding the link for you."
+  - "Looks like the follow didn't go through. Try again on @aashirathar's profile, then drop a reply here."
+  - "Showing as not-following on my side. Hit follow on @aashirathar and reply with anything — I'll resend."
+  - "{username}, the follow check isn't pulling through. Follow @aashirathar one more time and ping me back."
+  - "Almost there. @aashirathar isn't showing as followed yet — tap it, then send anything in reply."
+  - "Need one more thing — follow @aashirathar so I can pass the link. Reply when it's done."
+  - "Quick recheck: follow @aashirathar properly, then send a quick reply. Link sends instantly after."
+  - "Still not registering on my end. Once you follow @aashirathar, drop a message here and I'll get the link to you."
+
+dm_max_retries:
+  - "No worries. Whenever you're ready, follow @aashirathar and DM me — the link will be here waiting."
+  - "All good. Hit me up when you're following @aashirathar — link is yours anytime."
+  - "Cool. The offer stands: follow @aashirathar and DM whenever — I'll send it through."
+  - "No pressure. Follow @aashirathar and reply whenever; the link will be here."
+  - "Got it. The link is yours the moment you follow @aashirathar — just DM me when it's done."
+  - "All love. Whenever you decide to follow @aashirathar, the link's yours."
+  - "No stress. Drop me a message anytime after you follow @aashirathar and I'll fire it over."
+  - "All good {username}. The link sits here. Follow @aashirathar whenever and ping me back."
+  - "On standby. Follow @aashirathar when it makes sense for you — I'll have the link ready."
+  - "Take your time. Once @aashirathar is followed, the link is yours — just DM."
+  - "Cool either way. If you change your mind, follow @aashirathar and DM me — link's saved for you."
+  - "No hurry, {username}. Follow @aashirathar whenever and reply here. I'll send it the moment that lands."

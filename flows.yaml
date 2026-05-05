@@ -1,0 +1,24 @@
+# Per-post triggers. Add a new entry for each carousel you want to automate.
+#
+# How to find post_id:
+#   python list_posts.py
+#
+# Fields:
+#   post_id   string  Instagram media ID (from list_posts.py)
+#   keyword   string  Case-insensitive substring match in comment text
+#   link      string  URL to deliver via DM after follow is verified
+#   active    bool    true to enable, false to pause this flow
+#   notes     string  Free-form, for your reference
+
+flows:
+  - post_id: "18087092180047556"
+    keyword: "KING"
+    link: "https://docs.google.com/document/d/15VjgzRFRkrAjhilLMCEGYaEARhGhsaj4Gp5jxOWGed4/"
+    active: true
+    notes: "wealth-war / DX6_Y33CPbw — 'You want the life. You refuse the price.'"
+
+  - post_id: "18058239194512090"
+    keyword: "BUILD"
+    link: "https://docs.google.com/document/d/15Jdm0Ge-XRgH-UlY3k3b6w5IB2kEzzX5PqbXULIuRoo/"
+    active: true
+    notes: "DXzHJkliN3D — 'I haven't opened Figma in three months. My output 5x'd.'"
