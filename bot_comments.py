@@ -1,13 +1,17 @@
 """Comment poller — runs every 2 min via GitHub Actions.
 
+Strict at-most-once guarantee: each comment is locked in state.json
+BEFORE any API call. Mid-flow crashes/timeouts can never trigger a
+second reply on the next cron — the lock is already on disk.
+
 For each tracked post in flows.yaml:
   1. List recent comments
   2. Filter to new + matching keyword (case-insensitive)
   3. Apply guards: quiet hours / hourly DM cap / organic skip
-  4. For each pass-through match:
-       a. Public reply (random pick from 12 variations)
-       b. Send Private Reply DM (random pick from 12 variations)
-       c. Mark user state = AWAITING_YES, log DM for rate counter
+  4. Lock comment in state, save immediately
+  5. Public reply (random pick from 12 variations)
+  6. Send Private Reply DM (random pick)
+  7. Update state to AWAITING_YES, save again
 """
 import json
 import os
@@ -117,6 +121,7 @@ def main():
                 continue
             if c.get("parent_id"):
                 processed[cid] = {"flow": post_id, "stage": "SKIP_REPLY", "ts": int(time.time())}
+                save_state(state)
                 continue
 
             username = c.get("username", "friend")
@@ -125,11 +130,13 @@ def main():
             existing = users.get(username, {})
             if existing.get("stage") in ("AWAITING_YES", "AWAITING_FOLLOW"):
                 processed[cid] = {"flow": post_id, "stage": "DUP_USER", "ts": int(time.time())}
+                save_state(state)
                 print(f"  [skip] @{username} already in flow")
                 continue
 
             if guards.should_skip_organic():
                 processed[cid] = {"flow": post_id, "stage": "SKIP_ORGANIC", "ts": int(time.time())}
+                save_state(state)
                 print(f"  [skip-organic] @{username}")
                 continue
 
@@ -137,6 +144,19 @@ def main():
                 print(f"  [rate-limit] {guards.dms_in_last_hour(state)}/{guards.DM_RATE_LIMIT_PER_HOUR} this hour — deferring rest to next cycle")
                 rate_limited = True
                 break
+
+            # ── PRE-LOCK before any API call ───────────────────────────
+            # Persist the lock to disk NOW so a crash/timeout in the next
+            # API call cannot cause a duplicate reply on the next cron.
+            now = int(time.time())
+            processed[cid] = {
+                "flow": post_id,
+                "username": username,
+                "stage": "ATTEMPTING",
+                "ts": now,
+            }
+            save_state(state)
+            # ───────────────────────────────────────────────────────────
 
             try:
                 reply_text = render(
@@ -147,6 +167,9 @@ def main():
                 print(f"  [public-reply] sent")
             except ig.IGError as e:
                 print(f"  [error] reply_to_comment: {e}")
+                processed[cid]["stage"] = "REPLY_FAILED"
+                processed[cid]["err"] = str(e)[:200]
+                save_state(state)
                 continue
 
             jitter()
@@ -162,16 +185,12 @@ def main():
                 print(f"  [private-reply-dm] sent")
             except ig.IGError as e:
                 print(f"  [error] send_private_reply: {e}")
-                processed[cid] = {
-                    "flow": post_id,
-                    "stage": "PR_FAILED",
-                    "ts": int(time.time()),
-                    "err": str(e)[:200],
-                }
+                processed[cid]["stage"] = "PR_FAILED"
+                processed[cid]["err"] = str(e)[:200]
+                save_state(state)
                 continue
 
-            now = int(time.time())
-            processed[cid] = {"flow": post_id, "username": username, "stage": "AWAITING_YES", "ts": now}
+            processed[cid]["stage"] = "AWAITING_YES"
             users[username] = {
                 "username": username,
                 "comment_id": cid,
@@ -182,6 +201,7 @@ def main():
                 "follow_retries": 0,
                 "ts": now,
             }
+            save_state(state)
             matched += 1
             jitter()
 

@@ -1,9 +1,16 @@
 """DM poller — runs every 2 min after bot_comments.py.
 
-Reads users in active state (AWAITING_YES / AWAITING_FOLLOW), checks for
-new replies, and either delivers the link or asks for follow.
+Strict at-most-once guarantee: each user reply (message_id) is locked
+in state.json BEFORE the follow-check + DM action. Mid-flow crashes
+cannot cause duplicate link-DMs or duplicate "follow first" prompts.
 
-Respects same guards as bot_comments: quiet hours + hourly DM cap.
+Flow per user reply:
+  1. Pre-lock all new message_ids from this user, save state
+  2. Check is_user_follow_business
+  3. If following: send link DM → mark DONE, save state
+  4. If not following:
+       a. retries < MAX_FOLLOW_RETRIES → send "follow first" → save state
+       b. retries >= MAX           → send max-retries close → save state
 """
 import json
 import os
@@ -132,9 +139,14 @@ def main():
         msg_text = (latest.get("message") or "")[:60]
         print(f"[reply] @{their_username} stage={user_state['stage']} msg='{msg_text}'")
 
+        # ── PRE-LOCK all new messages BEFORE any API call ────────────
+        # If we crash after this point, those messages stay locked and
+        # cannot trigger a duplicate DM on the next cron.
         now = int(time.time())
         for m in their_new:
-            processed_msgs[m["id"]] = {"ts": now, "username": their_username}
+            processed_msgs[m["id"]] = {"ts": now, "username": their_username, "stage": "ATTEMPTING"}
+        save_state(state)
+        # ─────────────────────────────────────────────────────────────
 
         try:
             following = ig.check_follow(their_psid)
@@ -155,6 +167,8 @@ def main():
                 guards.record_dm(state, "dm")
                 user_state["stage"] = "DONE"
                 user_state["delivered_ts"] = now
+                users[their_username] = user_state
+                save_state(state)
                 print(f"  [delivered] @{their_username}")
                 handled += 1
             except ig.IGError as e:
@@ -171,6 +185,8 @@ def main():
                     guards.record_dm(state, "dm")
                     user_state["follow_retries"] = retries + 1
                     user_state["stage"] = "AWAITING_FOLLOW"
+                    users[their_username] = user_state
+                    save_state(state)
                     print(f"  [follow-prompt] @{their_username} retries={retries + 1}/{MAX_FOLLOW_RETRIES}")
                     handled += 1
                 except ig.IGError as e:
@@ -184,12 +200,13 @@ def main():
                     ig.send_dm(their_psid, msg)
                     guards.record_dm(state, "dm")
                     user_state["stage"] = "MUTED"
+                    users[their_username] = user_state
+                    save_state(state)
                     print(f"  [muted] @{their_username}")
                     handled += 1
                 except ig.IGError as e:
                     print(f"  [error] send_dm max-retries: {e}")
 
-        users[their_username] = user_state
         jitter()
 
     save_state(state)
