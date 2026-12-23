@@ -1,0 +1,41 @@
+name: Refresh Instagram Long-Lived Token
+
+on:
+  schedule:
+    # Se ejecuta el día 1 de cada mes a las 03:00 UTC (sobrado antes de los 60 días)
+    - cron: '0 3 1 * *'
+  workflow_dispatch: # Permite ejecutarlo manualmente para probarlo ahora
+
+permissions:
+  contents: read
+
+jobs:
+  refresh-token:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Refrescar token en Meta y actualizar Secret en GitHub
+        env:
+          CURRENT_TOKEN: ${{ secrets.IG_LONG_LIVED_TOKEN }}
+          GH_TOKEN: ${{ secrets.GH_PAT }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -e
+
+          # 1. Pedir un nuevo token de 60 días a la API de Instagram
+          RESPONSE=$(curl -sS -G "https://graph.instagram.com/refresh_access_token" \
+            --data-urlencode "grant_type=ig_refresh_token" \
+            --data-urlencode "access_token=${CURRENT_TOKEN}")
+
+          NEW_TOKEN=$(echo "$RESPONSE" | jq -r '.access_token // empty')
+          EXPIRES_IN=$(echo "$RESPONSE" | jq -r '.expires_in // empty')
+
+          if [ -z "$NEW_TOKEN" ]; then
+            echo "Error al refrescar el token. Respuesta de Meta:"
+            echo "$RESPONSE"
+            exit 1
+          fi
+
+          # 2. Actualizar el Secret IG_LONG_LIVED_TOKEN usando GitHub CLI (ya preinstalado)
+          printf '%s' "$NEW_TOKEN" | gh secret set IG_LONG_LIVED_TOKEN --repo "$REPO"
+
+          echo "Token renovado y actualizado correctamente. Caduca en ${EXPIRES_IN} segundos (~$((EXPIRES_IN / 86400)) días)."
